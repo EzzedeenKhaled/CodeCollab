@@ -74,4 +74,10 @@ export const roomRepository = {
       commentsOnYourRooms: row.comments_on_your_rooms,
     };
   },
+  async saveCode(id: number, code: string) {
+    await pool.query(
+      "UPDATE rooms SET code = $2, updated_at = NOW() WHERE id = $1",
+      [id, code],
+    );
+  },
 };
