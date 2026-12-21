@@ -1,14 +1,34 @@
-import { RoleBadge } from "@/components/ui";
+import { Button, RoleBadge } from "@/components/ui";
 import { timeAgoInline } from "@/lib/format";
 import type { Room, RoomRole } from "../rooms.types";
-
+import { useEffect } from "react";
+type RoomHeaderProps = {
+  room: Room;
+  role: RoomRole | null;
+  canRun: boolean;
+  running: boolean;
+  onRun?: () => void;
+  onOpenSettings?: () => void;
+  onLeave?: () => void;
+};
 export function RoomHeader({
   room,
   role,
-}: {
-  room: Room;
-  role: RoomRole | null;
-}) {
+  canRun,
+  running,
+  onRun,
+}: RoomHeaderProps) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.altKey && event.code === "KeyN") {
+        event.preventDefault();
+        if (canRun && !running && !event.repeat) onRun?.();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [canRun, running, onRun]);
   return (
     <div className="mb-8 flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -23,6 +43,11 @@ export function RoomHeader({
       </h1>
       {room.description && (
         <p className="text-ink-2 max-w-[60ch] text-lg">{room.description}</p>
+      )}
+      {onRun && (
+        <Button disabled={!canRun} loading={running} onClick={onRun}>
+          Run
+        </Button>
       )}
     </div>
   );
