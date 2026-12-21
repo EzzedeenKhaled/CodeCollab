@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { closeSocket } from "@/lib/socket";
 import { authApi, type AuthUser } from "./auth.api";
 import type { LoginInput, RegisterInput } from "./auth.schemas";
 
@@ -28,6 +29,7 @@ export const useAuthStore = create<AuthState>()((set, get) => ({
 
   async logout() {
     set({ user: null });
+    closeSocket();
     await authApi.logout().catch(() => {});
   },
 
