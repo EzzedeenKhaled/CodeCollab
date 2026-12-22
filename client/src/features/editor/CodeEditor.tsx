@@ -18,8 +18,7 @@ import {
 import { editorHighlight, editorTheme } from "./theme";
 
 type CodeEditorProps = {
-  // The code and its version when the editor opens. Later changes, yours
-  // and everyone else's, travel through `channel`.
+  
   initialCode: string;
   version: number;
   channel: CollabChannel;
@@ -37,8 +36,7 @@ const permissions = (readOnly: boolean) => [
   EditorView.editable.of(!readOnly),
 ];
 
-// A live CodeMirror editor. It is created once: changing the language or the
-// permission only swaps that setting, so no typing is lost.
+
 export function CodeEditor(props: CodeEditorProps) {
   const { language, readOnly, cursors, label } = props;
   const host = useRef<HTMLDivElement>(null);
