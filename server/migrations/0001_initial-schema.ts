@@ -2,7 +2,7 @@ import type { MigrationBuilder } from "node-pg-migrate";
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
   pgm.sql(`
-    -- 1. USERS
+
     CREATE TABLE users (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       username VARCHAR(50) NOT NULL UNIQUE,
@@ -14,7 +14,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
         CHECK (email = LOWER(email))
     );
 
-    -- 2. ROOMS
+
     CREATE TABLE rooms (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       created_by INTEGER NOT NULL REFERENCES users(id),
@@ -29,7 +29,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
         CHECK (visibility IN ('public', 'private'))
     );
 
-    -- 3. ROOM MEMBERS
+
     CREATE TABLE room_members (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       room_id INTEGER NOT NULL
@@ -44,7 +44,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
         UNIQUE (room_id, user_id)
     );
 
-    -- 4. INVITATIONS
+
     CREATE TABLE invitations (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       room_id INTEGER NOT NULL
@@ -64,7 +64,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
         CHECK (invitee_email = LOWER(invitee_email))
     );
 
-    -- 5. CODE COMMENTS
+
     CREATE TABLE code_comments (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       room_id INTEGER NOT NULL
@@ -77,7 +77,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
         CHECK (line_number > 0)
     );
 
-    -- 6. ROOM MESSAGES
+
     CREATE TABLE room_messages (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       room_id INTEGER NOT NULL
@@ -87,7 +87,7 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
-    -- 7. REFRESH TOKENS
+
     CREATE TABLE refresh_tokens (
       id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
       user_id INTEGER NOT NULL
@@ -98,7 +98,16 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     );
 
-    -- INDEXES
+    CREATE TABLE password_reset_tokens (
+      id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+      user_id INTEGER NOT NULL
+        REFERENCES users(id) ON DELETE CASCADE,
+      token_hash VARCHAR(64) NOT NULL UNIQUE,
+      expires_at TIMESTAMP NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT NOW()
+    );
+
+
     CREATE INDEX idx_rooms_created_by
       ON rooms(created_by);
 
@@ -116,11 +125,18 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
 
     CREATE INDEX idx_refresh_tokens_user_id
       ON refresh_tokens(user_id);
+
+    CREATE INDEX idx_password_reset_tokens_user_id
+      ON password_reset_tokens(user_id);
+
+    CREATE UNIQUE INDEX rooms_name_unique
+      ON rooms(LOWER(name));
   `);
 }
 
 export async function down(pgm: MigrationBuilder): Promise<void> {
   pgm.sql(`
+    DROP TABLE IF EXISTS password_reset_tokens;
     DROP TABLE IF EXISTS refresh_tokens;
     DROP TABLE IF EXISTS room_messages;
     DROP TABLE IF EXISTS code_comments;

@@ -1,6 +1,5 @@
 import { cn } from "./cn";
 
-// The big spinner in the middle of the screen, for a whole page that loads.
 export function PageSpinner() {
   return (
     <div
