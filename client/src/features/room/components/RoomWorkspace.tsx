@@ -12,10 +12,13 @@ import { RoomSettingsDialog } from "./RoomSettingsDialog";
 import { RoomSidePanel } from "./RoomSidePanel";
 import { ConfirmDialog } from "./ConfirmDialog";
 
+// The server stops a program after 5 seconds. If no answer came by now,
+// something else went wrong, so stop showing "Running...".
 const RUN_ANSWER_TIMEOUT_MS = 15_000;
 
 type RoomWorkspaceProps = { room: Room; role: RoomRole; reload: () => void };
 
+// The open room: live editor on the left, people, chat and comments on the right.
 export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
   const user = useCurrentUser();
   const navigate = useNavigate();
@@ -40,6 +43,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
     },
   });
 
+  // Guests only watch: running code is for owners and editors.
   const mayRun = canWrite(role);
   const canRun =
     mayRun &&
@@ -202,8 +206,10 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
   );
 }
 
+// "TypeError: ...", "NameError: ...", "Error [ERR_X]: ...", "Exception: ..."
 const ERROR_LINE = /^[\w.]*(Error|Exception)( \[\w+\])?(:|$)/;
 
+// Lines that are never the answer: stack frames, carets, Node's version footer.
 const NOISE =
   /^(at |File |Traceback|\^|Node\.js v|\(Use `node|node:|During handling|The above exception)/;
 
