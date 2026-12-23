@@ -1,5 +1,17 @@
 import { cn } from "./cn";
 
+export function PageSpinner() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      className="flex min-h-dvh items-center justify-center"
+    >
+      <Spinner className="text-spark size-12" />
+    </div>
+  );
+}
+
 export function Spinner({ className }: { className?: string }) {
   return (
     <svg

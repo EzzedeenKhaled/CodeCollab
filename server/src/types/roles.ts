@@ -3,3 +3,5 @@ export enum RoomRole {
   Editor = "editor",
   Guest = "guest",
 }
+
+export const WRITER_ROLES = [RoomRole.Owner, RoomRole.Editor];
