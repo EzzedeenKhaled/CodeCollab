@@ -23,6 +23,7 @@ export function RoomHeader({
   onOpenSettings,
   onLeave,
 }: RoomHeaderProps) {
+  
   // Alt + N runs the code, same as clicking Run.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {

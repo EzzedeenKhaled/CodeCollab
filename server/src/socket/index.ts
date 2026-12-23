@@ -42,7 +42,7 @@ export function initSocket(server: HttpServer) {
     cors: { origin: env.clientUrls, credentials: true },
   });
   io.use(authenticate);
-  io.on("connection", (socket) => registerRoomHandlers(io!, socket));
+  io.on("connection", (socket: Socket) => registerRoomHandlers(io!, socket));
 }
 
 // Tells everyone in a room that something changed, so their pages reload it.
