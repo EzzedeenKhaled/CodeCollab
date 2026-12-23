@@ -14,18 +14,12 @@ type RoomHeaderProps = {
   onLeave?: () => void;
 };
 
-
 export function RoomHeader({
   room,
   role,
   canRun,
   running,
   onRun,
-  onOpenSettings,
-  onLeave,
-}: RoomHeaderProps) {
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
   onOpenSettings,
   onLeave,
 }: RoomHeaderProps) {
