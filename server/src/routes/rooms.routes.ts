@@ -63,6 +63,4 @@ router.delete(
   asyncHandler(commentsController.remove),
 );
 
-router.post("/:roomId/run", writers, asyncHandler(codeRunController.run));
-
 export default router;
