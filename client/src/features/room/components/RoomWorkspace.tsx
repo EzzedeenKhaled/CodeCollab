@@ -31,8 +31,8 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
   const [runError, setRunError] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
-  const leavingRef = useRef(false); // true while we leave on purpose
-  const codeRef = useRef(""); // what the editor shows right now
+  const leavingRef = useRef(false);
+  const codeRef = useRef("");
   const live = useLiveRoom(room.id, {
     onRoomChanged: reload,
     onCommentsChanged: comments.reload,
@@ -218,9 +218,8 @@ function conciseError(stderr: string) {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
-    .reverse(); // last line first
+    .reverse();
 
-  // The last "SomeError: message" line is the real error in both Node and Python.
   const message =
     lines.find((line) => ERROR_LINE.test(line)) ??
     lines.find((line) => !NOISE.test(line));

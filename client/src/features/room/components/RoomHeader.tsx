@@ -3,16 +3,17 @@ import { timeAgoInline } from "@/lib/format";
 import { languageLabel } from "../rooms.config";
 import type { Room, RoomRole } from "../rooms.types";
 import { useEffect } from "react";
+
 type RoomHeaderProps = {
   room: Room;
   role: RoomRole | null;
   canRun: boolean;
   running: boolean;
-  // Missing for guests, who can't run code.
   onRun?: () => void;
   onOpenSettings?: () => void;
   onLeave?: () => void;
 };
+
 
 export function RoomHeader({
   room,
@@ -23,10 +24,14 @@ export function RoomHeader({
   onOpenSettings,
   onLeave,
 }: RoomHeaderProps) {
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+  onOpenSettings,
+  onLeave,
+}: RoomHeaderProps) {
   // Alt + N runs the code, same as clicking Run.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      // event.code, not event.key: on Mac, Alt + N types "˜" so key would not be "n".
       if (event.altKey && event.code === "KeyN") {
         event.preventDefault();
         if (canRun && !running && !event.repeat) onRun?.();
