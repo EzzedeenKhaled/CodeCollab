@@ -22,6 +22,7 @@ router.get("/stats", asyncHandler(roomsController.stats));
 router.get("/public", asyncHandler(roomsController.listPublic));
 
 router.get("/:roomId", anyMember, asyncHandler(roomsController.getOne));
+// Running code is for people who can edit it, not for guests.
 router.post("/:roomId/run", writers, asyncHandler(codeRunController.run));
 router.put("/:roomId", ownerOnly, asyncHandler(roomsController.update));
 router.delete("/:roomId", ownerOnly, asyncHandler(roomsController.remove));

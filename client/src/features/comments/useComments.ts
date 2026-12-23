@@ -16,10 +16,31 @@ export function useComments(roomId: number) {
   const [error, setError] = useState("");
   const path = `/api/rooms/${roomId}/comments`;
 
+  const load = useCallback(async () => {
+    try {
+      const data = await request<{ comments: CodeComment[] }>(path);
+      setComments(data.comments);
+      setError("");
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [path]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
   async function add(lineNumber: number, text: string) {
     await request(path, { method: "POST", body: { lineNumber, text } });
     await load();
   }
 
-  return { add };
+  async function remove(commentId: number) {
+    await request(`${path}/${commentId}`, { method: "DELETE" });
+    await load();
+  }
+
+  return { comments, isLoading, error, reload: load, add, remove };
 }
