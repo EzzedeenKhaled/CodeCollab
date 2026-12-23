@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { request } from "@/lib/http";
 import { getSocket } from "@/lib/socket";
 
-export function useChat(roomId: number) {
-
 export type ChatMessage = {
   id: number;
   userId: number;
