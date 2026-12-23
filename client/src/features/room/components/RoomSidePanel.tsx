@@ -4,7 +4,7 @@ import { ChatPanel } from "@/features/chat/ChatPanel";
 import { CommentsPanel } from "@/features/comments/CommentsPanel";
 import type { useComments } from "@/features/comments/useComments";
 import type { OnlineUser } from "@/features/live/useLiveRoom";
-import { canWrite, RoomRole, type Room } from "../rooms.types";
+import { canWrite, RoomRole, type Room } from "@/features/room/rooms.types";
 import { RoomMembers } from "./RoomMembers";
 
 type Tab = "people" | "chat" | "comments";
