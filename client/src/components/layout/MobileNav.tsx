@@ -13,7 +13,7 @@ export function MobileNav() {
   return (
     <>
       <header className="border-line bg-surface/95 sticky top-0 z-30 flex items-center justify-between border-b px-3 py-2 lg:hidden">
-        <Logo to="/dashboard" />
+        <Logo />
         <button
           type="button"
           onClick={() => setOpen(true)}

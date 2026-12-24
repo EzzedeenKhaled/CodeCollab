@@ -33,7 +33,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col gap-6 p-4">
       <div className="px-1 pt-1">
-        <Logo to="/dashboard" />
+        <Logo />
       </div>
       <nav aria-label="Main" className="flex flex-col gap-1">
         <NavLink to="/dashboard" onClick={onNavigate} className={navItemClass}>
