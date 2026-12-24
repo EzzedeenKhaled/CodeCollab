@@ -3,6 +3,7 @@ import { commentsController } from "@/controllers/comments.controller";
 import { codeRunController } from "@/controllers/code-run.controller";
 import { membersController } from "@/controllers/members.controller";
 import { messagesController } from "@/controllers/messages.controller";
+import { reviewController } from "@/controllers/review.controller";
 import { roomsController } from "@/controllers/rooms.controller";
 import { requireAuth } from "@/middleware/require-auth";
 import { requireRoomMember } from "@/middleware/requireRoomMember";
@@ -24,6 +25,7 @@ router.get("/public", asyncHandler(roomsController.listPublic));
 router.get("/:roomId", anyMember, asyncHandler(roomsController.getOne));
 // Running code is for people who can edit it, not for guests.
 router.post("/:roomId/run", writers, asyncHandler(codeRunController.run));
+router.post("/:roomId/review", writers, asyncHandler(reviewController.create));
 router.put("/:roomId", ownerOnly, asyncHandler(roomsController.update));
 router.delete("/:roomId", ownerOnly, asyncHandler(roomsController.remove));
 router.post("/:roomId/join", asyncHandler(roomsController.joinPublic));
