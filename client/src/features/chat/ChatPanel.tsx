@@ -6,7 +6,6 @@ import {
   LoadingRows,
   useToast,
 } from "@/components/ui";
-import { timeAgoInline } from "@/lib/format";
 import { userColor } from "@/lib/userColor";
 import { useChat } from "./useChat";
 
@@ -53,12 +52,7 @@ export function ChatPanel({ roomId, canSend }: ChatPanelProps) {
               size={28}
             />
             <div className="min-w-0">
-              <p className="text-sm">
-                <span className="font-semibold">{message.username}</span>{" "}
-                <span className="text-muted text-xs">
-                  {timeAgoInline(message.createdAt)}
-                </span>
-              </p>
+              <p className="text-sm font-semibold">{message.username}</p>
               <p className="text-ink-2 break-words">{message.text}</p>
             </div>
           </div>

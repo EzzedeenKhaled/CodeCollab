@@ -1,5 +1,4 @@
 import { Button, EmptyState, LoadingRows, useToast } from "@/components/ui";
-import { timeAgoInline } from "@/lib/format";
 import { CommentForm } from "./CommentForm";
 import type { useComments } from "./useComments";
 
@@ -60,10 +59,7 @@ export function CommentsPanel({
                 <span className="bg-raised rounded-chip mr-2 px-1.5 font-mono text-xs">
                   Line {comment.lineNumber}
                 </span>
-                <span className="font-semibold">{comment.username}</span>{" "}
-                <span className="text-muted text-xs">
-                  {timeAgoInline(comment.createdAt)}
-                </span>
+                <span className="font-semibold">{comment.username}</span>
               </p>
               {canComment && (isOwner || comment.userId === myUserId) && (
                 <Button
