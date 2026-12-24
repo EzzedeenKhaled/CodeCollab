@@ -1,3 +1,5 @@
+export type ReviewResult = { review: string; model: string };
+
 import { request } from "@/lib/http";
 import type {
   Invitation,
@@ -28,6 +30,12 @@ export type PublicRoomsQuery = {
 };
 
 export const roomsApi = {
+  reviewCode(roomId: number, code: string, language: string) {
+    return request<ReviewResult>(`/api/rooms/${roomId}/review`, {
+      method: "POST",
+      body: { code, language },
+    });
+  },
   list() {
     return request<{ rooms: Room[] }>("/api/rooms");
   },
