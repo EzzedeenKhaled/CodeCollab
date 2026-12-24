@@ -17,6 +17,8 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  OPENROUTER_API_KEY: z.string().optional(),
+  OPENROUTER_MODEL: z.string().default("openrouter/free"),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -42,5 +44,9 @@ export const env = {
     user: data.SMTP_USER,
     pass: data.SMTP_PASS,
     from: data.MAIL_FROM ?? data.SMTP_USER,
+  },
+  openRouter: {
+    apiKey: data.OPENROUTER_API_KEY,
+    model: data.OPENROUTER_MODEL,
   },
 };

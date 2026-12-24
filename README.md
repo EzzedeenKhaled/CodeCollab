@@ -84,6 +84,10 @@ New migration files need a number at the start of the name (`0003_...`), which `
 
 Owners invite people by email. Fill the `SMTP_*` values in `server/.env` (see `server/.env.example`). With Gmail, turn on 2-step verification and create an [app password](https://myaccount.google.com/apppasswords). Without these values the app still runs, and sending an invite shows "Email is not set up".
 
+### AI code review
+
+Create a free key on [OpenRouter](https://openrouter.ai/settings/keys) and put it in `OPENROUTER_API_KEY` inside `server/.env`, then restart the server. Free models allow 50 requests per day, so each user waits 30 seconds between reviews. Without a key the app still runs, and asking for a review shows "AI review is not set up".
+
 ## Features
 
 | Area      | What it does                                                                       |
