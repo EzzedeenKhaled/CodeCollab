@@ -1,3 +1,4 @@
+
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { ErrorState, Skeleton, useToast } from "@/components/ui";
@@ -5,18 +6,23 @@ import { useCurrentUser } from "@/features/auth/useCurrentUser";
 import { useComments } from "@/features/comments/useComments";
 import { CodeEditor } from "@/features/editor/CodeEditor";
 import { useLiveRoom } from "@/features/live/useLiveRoom";
-import { roomsApi, type RunResult } from "../rooms.api";
+import { roomsApi, type RunResult, type ReviewResult } from "../rooms.api";
 import { canWrite, RoomRole, type Room } from "../rooms.types";
 import { RoomHeader } from "./RoomHeader";
 import { RoomSettingsDialog } from "./RoomSettingsDialog";
 import { RoomSidePanel } from "./RoomSidePanel";
 import { ConfirmDialog } from "./ConfirmDialog";
+import Markdown from "react-markdown";
 
 // The server stops a program after 5 seconds. If no answer came by now,
 // something else went wrong, so stop showing "Running...".
 const RUN_ANSWER_TIMEOUT_MS = 15_000;
 
-type RoomWorkspaceProps = { room: Room; role: RoomRole; reload: () => void };
+type RoomWorkspaceProps = {
+  room: Room;
+  role: RoomRole;
+  reload: () => void;
+};
 
 // The open room: live editor on the left, people, chat and comments on the right.
 export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
@@ -24,15 +30,26 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
   const navigate = useNavigate();
   const showToast = useToast();
   const comments = useComments(room.id);
+
   const [leaveOpen, setLeaveOpen] = useState(false);
   const [cursorLine, setCursorLine] = useState(1);
   const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Run state
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [runError, setRunError] = useState("");
   const [isRunning, setIsRunning] = useState(false);
+
+  // AI Review state
+  const [review, setReview] = useState<ReviewResult | null>(null);
+  const [reviewError, setReviewError] = useState("");
+  const [isReviewing, setIsReviewing] = useState(false);
+
   const [isLeaving, setIsLeaving] = useState(false);
-  const leavingRef = useRef(false); // true while we leave on purpose
-  const codeRef = useRef(""); // what the editor shows right now
+
+  const leavingRef = useRef(false);
+  const codeRef = useRef("");
+
   const live = useLiveRoom(room.id, {
     onRoomChanged: reload,
     onCommentsChanged: comments.reload,
@@ -43,18 +60,25 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
     },
   });
 
-  // Guests only watch: running code is for owners and editors.
+  // Guests only watch: running and reviewing code is for owners and editors.
   const mayRun = canWrite(role);
+
   const canRun =
     mayRun &&
     live.snapshot !== null &&
-    (room.mainLanguage === "python" || room.mainLanguage === "javascript");
+    (room.mainLanguage === "python" ||
+      room.mainLanguage === "javascript");
+
+  // Code can be reviewed once the live editor has loaded.
+  const canReview = live.snapshot !== null;
 
   async function runCode() {
     if (!canRun || isRunning) return;
+
     setIsRunning(true);
     setRunResult(null);
     setRunError("");
+
     try {
       const noAnswer = new Promise<never>((_, reject) =>
         setTimeout(
@@ -62,10 +86,12 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
           RUN_ANSWER_TIMEOUT_MS,
         ),
       );
+
       const { result } = await Promise.race([
         roomsApi.runCode(room.id, codeRef.current),
         noAnswer,
       ]);
+
       setRunResult(result);
     } catch (error) {
       setRunError(
@@ -76,9 +102,37 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
     }
   }
 
+  // Request an AI review of the current code.
+  async function reviewCode() {
+    if (!canReview || isReviewing) return;
+
+    setIsReviewing(true);
+    setReview(null);
+    setReviewError("");
+
+    try {
+      setReview(
+        await roomsApi.reviewCode(
+          room.id,
+          codeRef.current,
+          room.mainLanguage,
+        ),
+      );
+    } catch (error) {
+      setReviewError(
+        error instanceof Error
+          ? error.message
+          : "Couldn't review the code.",
+      );
+    } finally {
+      setIsReviewing(false);
+    }
+  }
+
   async function leaveRoom() {
     leavingRef.current = true;
     setIsLeaving(true);
+
     try {
       await roomsApi.leave(room.id);
       showToast("You left the room.");
@@ -87,12 +141,14 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
       leavingRef.current = false;
       setIsLeaving(false);
       setLeaveOpen(false);
+
       showToast(
         error instanceof Error ? error.message : "Couldn't leave the room.",
         "error",
       );
     }
   }
+
   return (
     <>
       <RoomHeader
@@ -101,10 +157,15 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
         canRun={canRun}
         running={isRunning}
         onRun={mayRun ? runCode : undefined}
+        onReview={mayRun ? reviewCode : undefined}
+        canReview={canReview}
+        reviewing={isReviewing}
         onOpenSettings={
           role === RoomRole.Owner ? () => setSettingsOpen(true) : undefined
         }
-        onLeave={role !== RoomRole.Owner ? () => setLeaveOpen(true) : undefined}
+        onLeave={
+          role !== RoomRole.Owner ? () => setLeaveOpen(true) : undefined
+        }
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -113,9 +174,11 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
             {live.error && (
               <ErrorState title="Live editing is off" detail={live.error} />
             )}
+
             {!live.error && live.snapshot === null && (
               <Skeleton className="h-120 rounded-none" />
             )}
+
             {live.snapshot !== null && (
               <CodeEditor
                 key={live.snapshot.id}
@@ -136,6 +199,8 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
               />
             )}
           </div>
+
+          {/* Run output */}
           {(runResult || runError || isRunning) && (
             <section
               className="border-line bg-surface rounded-panel mt-3 overflow-hidden border px-5 py-4"
@@ -156,6 +221,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
                             ? "Output limit exceeded"
                             : "Run failed"}
               </h2>
+
               {runError ? (
                 <p className="text-danger text-sm whitespace-pre-wrap">
                   {runError}
@@ -169,6 +235,39 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
                         .join("\n")
                         .trimEnd() || "(No output)"}
                 </pre>
+              ) : null}
+            </section>
+          )}
+
+          {/* AI Code Review */}
+          {(review || reviewError || isReviewing) && (
+            <section
+              className="border-line bg-surface rounded-panel mt-3 overflow-hidden border px-5 py-4"
+              aria-live="polite"
+            >
+              <h2 className="mb-2 text-sm font-semibold">
+                {isReviewing
+                  ? "Reviewing..."
+                  : reviewError
+                    ? "Review failed"
+                    : "AI review"}
+              </h2>
+
+              {reviewError ? (
+                <p className="text-danger text-sm whitespace-pre-wrap">
+                  {reviewError}
+                </p>
+              ) : review ? (
+                <>
+                  <div className="space-y-2 text-sm [&_code]:bg-canvas [&_code]:rounded [&_code]:px-1 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_pre]:bg-canvas [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc">
+                    <Markdown>{review.review}</Markdown>
+                  </div>
+
+                  <p className="text-muted mt-3 text-xs">
+                    Reviewed by {review.model}. Free AI can be wrong, and your
+                    code is sent to it, so don't review secrets.
+                  </p>
+                </>
               ) : null}
             </section>
           )}
@@ -192,6 +291,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
           onClose={() => setSettingsOpen(false)}
         />
       )}
+
       {leaveOpen && (
         <ConfirmDialog
           title="Leave this room?"
@@ -218,7 +318,7 @@ function conciseError(stderr: string) {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean)
-    .reverse(); // last line first
+    .reverse();
 
   // The last "SomeError: message" line is the real error in both Node and Python.
   const message =
