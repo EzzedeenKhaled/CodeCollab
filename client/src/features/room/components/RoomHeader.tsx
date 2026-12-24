@@ -1,5 +1,4 @@
 import { Button, RoleBadge } from "@/components/ui";
-import { timeAgoInline } from "@/lib/format";
 import { languageLabel } from "../rooms.config";
 import type { Room, RoomRole } from "../rooms.types";
 import { useEffect } from "react";
@@ -29,7 +28,6 @@ export function RoomHeader({
   onOpenSettings,
   onLeave,
 }: RoomHeaderProps) {
-
   // Alt + N runs the code, same as clicking Run.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -51,7 +49,7 @@ export function RoomHeader({
 
           <span className="text-muted text-sm">
             {languageLabel(room.mainLanguage)}, {room.visibility}. Changes save
-            by themselves. Last saved {timeAgoInline(room.updatedAt)}.
+            by themselves.
           </span>
         </div>
 
@@ -60,9 +58,7 @@ export function RoomHeader({
         </h1>
 
         {room.description && (
-          <p className="text-ink-2 max-w-[60ch] text-lg">
-            {room.description}
-          </p>
+          <p className="text-ink-2 max-w-[60ch] text-lg">{room.description}</p>
         )}
       </div>
 
