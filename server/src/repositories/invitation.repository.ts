@@ -9,23 +9,16 @@ type NewInvitation = {
   email: string;
   role: RoomRole;
   token: string;
-  expiresAt: Date;
 };
 
 export const invitationRepository = {
+  // The invitation works for 7 days.
   async create(input: NewInvitation, db: Db = pool) {
     await db.query(
       `INSERT INTO invitations
          (room_id, invited_by, invitee_email, invited_role, token, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [
-        input.roomId,
-        input.invitedBy,
-        input.email,
-        input.role,
-        input.token,
-        input.expiresAt,
-      ],
+       VALUES ($1, $2, $3, $4, $5, NOW() + INTERVAL '7 days')`,
+      [input.roomId, input.invitedBy, input.email, input.role, input.token],
     );
   },
 
@@ -41,7 +34,8 @@ export const invitationRepository = {
   // Locks the invitation row so two requests can't use it at the same time.
   async findByTokenForUpdate(token: string, db: Db = pool) {
     const { rows } = await db.query(
-      `SELECT id, room_id, invitee_email, invited_role, status, expires_at
+      `SELECT id, room_id, invitee_email, invited_role, status,
+              expires_at <= NOW() AS expired
        FROM invitations
        WHERE token = $1
        FOR UPDATE`,
@@ -55,14 +49,14 @@ export const invitationRepository = {
       inviteeEmail: row.invitee_email as string,
       invitedRole: row.invited_role as RoomRole,
       status: row.status as InvitationStatus,
-      expiresAt: row.expires_at as Date,
+      expired: row.expired as boolean,
     };
   },
 
   // Pending, unexpired invitations for one email, newest first.
   async findPendingForEmail(email: string) {
     const { rows } = await pool.query(
-      `SELECT i.token, i.invited_role, i.expires_at, i.created_at,
+      `SELECT i.token, i.invited_role,
               r.id AS room_id, r.name AS room_name, u.username AS invited_by
        FROM invitations i
        JOIN rooms r ON r.id = i.room_id
@@ -79,7 +73,6 @@ export const invitationRepository = {
       roomId: row.room_id as number,
       roomName: row.room_name as string,
       invitedBy: row.invited_by as string,
-      expiresAt: row.expires_at as Date,
     }));
   },
 

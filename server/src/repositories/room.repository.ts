@@ -23,8 +23,6 @@ function toRoom(row: Record<string, any>) {
     mainLanguage: row.main_language as string,
     visibility: row.visibility as "public" | "private",
     code: row.code as string,
-    createdAt: row.created_at as Date,
-    updatedAt: row.updated_at as Date,
   };
 }
 

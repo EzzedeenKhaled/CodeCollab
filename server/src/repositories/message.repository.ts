@@ -8,7 +8,6 @@ function toMessage(row: Record<string, any>) {
     userId: row.user_id as number,
     username: row.username as string,
     text: row.message as string,
-    createdAt: row.created_at as Date,
   };
 }
 
@@ -34,7 +33,7 @@ export const messageRepository = {
       `WITH inserted AS (
          INSERT INTO room_messages (room_id, user_id, message)
          VALUES ($1, $2, $3)
-         RETURNING id, user_id, message, created_at
+         RETURNING id, user_id, message
        )
        SELECT inserted.*, u.username
        FROM inserted JOIN users u ON u.id = inserted.user_id`,
