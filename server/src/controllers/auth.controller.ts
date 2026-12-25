@@ -3,6 +3,8 @@ import {
   REFRESH_COOKIE_NAME,
   CookieOptions,
   ACCESS_COOKIE_NAME,
+  setAccessCookie,
+  setRefreshCookie,
 } from "@/config/cookies";
 import {
   forgotPasswordSchema,
@@ -13,23 +15,6 @@ import { authService } from "@/services/auth.service";
 import { AppError } from "@/utils/AppError";
 import { validate } from "@/utils/validate";
 import { validateRegister } from "@/validators/auth.validator";
-
-const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
-const FIFTEEN_MINUTES = 15 * 60 * 1000;
-
-function setRefreshCookie(res: Response, refreshToken: string) {
-  res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
-    ...CookieOptions,
-    maxAge: SEVEN_DAYS,
-  });
-}
-
-function setAccessCookie(res: Response, accessToken: string) {
-  res.cookie(ACCESS_COOKIE_NAME, accessToken, {
-    ...CookieOptions,
-    maxAge: FIFTEEN_MINUTES,
-  });
-}
 
 export const authController = {
   async register(req: Request, res: Response): Promise<void> {

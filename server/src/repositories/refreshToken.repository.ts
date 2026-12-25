@@ -2,8 +2,12 @@
 import { pool, type Db } from "@/config/database";
 
 export const refreshTokenRepository = {
-  async create(userId: number, tokenHash: string): Promise<void> {
-    await pool.query(
+  async create(
+    userId: number,
+    tokenHash: string,
+    db: Db = pool,
+  ): Promise<void> {
+    await db.query(
       `
       INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
       VALUES ($1, $2, NOW() + INTERVAL '7 days')
@@ -24,7 +28,7 @@ export const refreshTokenRepository = {
     return result.rowCount ?? 0;
   },
 
-  // Logs the user out everywhere, e.g. after a password reset.
+  // Logs the user out everywhere, e.g. after a password change.
   async deleteAllForUser(userId: number, db: Db = pool): Promise<void> {
     await db.query("DELETE FROM refresh_tokens WHERE user_id = $1", [userId]);
   },

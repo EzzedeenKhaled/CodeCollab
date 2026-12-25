@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { withTransaction } from "@/config/database";
+import { withTransaction, type Db } from "@/config/database";
 import { env } from "@/config/env";
 import { passwordResetRepository } from "@/repositories/passwordReset.repository";
 import { refreshTokenRepository } from "@/repositories/refreshToken.repository";
@@ -17,10 +17,10 @@ import {
   verifyRefreshToken,
 } from "@/utils/tokens";
 
-async function createTokens(userId: number) {
+async function createTokens(userId: number, db?: Db) {
   const accessToken = generateAccessToken(userId);
   const refreshToken = generateRefreshToken(userId);
-  await refreshTokenRepository.create(userId, sha256(refreshToken));
+  await refreshTokenRepository.create(userId, sha256(refreshToken), db);
   return { accessToken, refreshToken };
 }
 
@@ -87,6 +87,7 @@ export const authService = {
     return userRepository.findById(userId);
   },
 
+  // A new password logs out every device, then gives this one new tokens.
   async updateProfile(userId: number, input: ProfileInput) {
     const found = await userRepository.findPasswordHash({ id: userId });
     if (!found || !(await verifyPassword(input.currentPassword, found.hash))) {
@@ -95,12 +96,21 @@ export const authService = {
 
     await checkNameAndEmailAreFree(input.username, input.email, userId);
 
-    return userRepository.update(userId, {
-      username: input.username,
-      email: input.email,
-      passwordHash: input.newPassword
-        ? await hashPassword(input.newPassword)
-        : undefined,
+    const { username, email, newPassword } = input;
+    if (!newPassword) {
+      const user = await userRepository.update(userId, { username, email });
+      return { user, tokens: null };
+    }
+
+    const passwordHash = await hashPassword(newPassword);
+    return withTransaction(async (client) => {
+      const user = await userRepository.update(
+        userId,
+        { username, email, passwordHash },
+        client,
+      );
+      await refreshTokenRepository.deleteAllForUser(userId, client);
+      return { user, tokens: await createTokens(userId, client) };
     });
   },
 
