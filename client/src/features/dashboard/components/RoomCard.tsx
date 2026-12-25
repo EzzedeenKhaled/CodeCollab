@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { RoleBadge, spotlight } from "@/components/ui";
 import { CodeThumb } from "@/components/CodeThumb";
-import { plural, timeAgoInline } from "@/lib/format";
+import { plural } from "@/lib/format";
 import type { Room } from "@/features/room/rooms.types";
 
 export function RoomCard({ room }: { room: Room }) {
@@ -32,8 +32,7 @@ export function RoomCard({ room }: { room: Room }) {
           </div>
           <div className="mt-auto flex items-end justify-between gap-3">
             <span className="text-muted text-sm">
-              {room.mainLanguage}, {room.visibility}. Saved{" "}
-              {timeAgoInline(room.updatedAt)}.
+              {room.mainLanguage}, {room.visibility}.
             </span>
             <span className="text-muted text-xs">
               {plural(room.members.length, "member")}

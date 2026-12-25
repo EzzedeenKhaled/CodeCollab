@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Button, LinkButton, RoleBadge, useToast } from "@/components/ui";
-import { plural, timeAgoInline } from "@/lib/format";
+import { plural } from "@/lib/format";
 import { roomsApi } from "@/features/room/rooms.api";
 import { languageLabel } from "@/features/room/rooms.config";
 import type { PublicRoom } from "@/features/room/rooms.types";
@@ -34,8 +34,7 @@ export function PublicRoomCard({ room }: { room: PublicRoom }) {
       )}
       <p className="text-muted mt-auto text-sm">
         {languageLabel(room.mainLanguage)} · by {room.ownerName} ·{" "}
-        {plural(room.memberCount, "member")} · updated{" "}
-        {timeAgoInline(room.updatedAt)}
+        {plural(room.memberCount, "member")}
       </p>
       {room.myRole ? (
         <LinkButton to={`/rooms/${room.id}`} variant="outline" size="sm">
