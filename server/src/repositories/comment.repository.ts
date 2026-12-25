@@ -2,7 +2,7 @@ import { pool } from "@/config/database";
 
 const SELECT_COMMENT = `
   SELECT c.id, c.room_id, c.user_id, c.line_number, c.comment_text,
-         c.created_at, u.username
+         u.username
   FROM code_comments c
   JOIN users u ON u.id = c.user_id`;
 
@@ -14,7 +14,6 @@ function toComment(row: Record<string, any>) {
     username: row.username as string,
     lineNumber: row.line_number as number,
     text: row.comment_text as string,
-    createdAt: row.created_at as Date,
   };
 }
 

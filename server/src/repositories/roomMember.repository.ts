@@ -37,12 +37,12 @@ export const roomMemberRepository = {
       `INSERT INTO room_members (room_id, user_id, role)
        VALUES ($1, $2, $3)
        ON CONFLICT (room_id, user_id) DO NOTHING
-       RETURNING role, joined_at`,
+       RETURNING role`,
       [roomId, userId, role],
     );
     const row = rows[0];
     if (!row) return null;
-    return { role: row.role as RoomRole, joinedAt: row.joined_at as Date };
+    return { role: row.role as RoomRole };
   },
 
   async updateRole(roomId: number, userId: number, role: RoomRole) {

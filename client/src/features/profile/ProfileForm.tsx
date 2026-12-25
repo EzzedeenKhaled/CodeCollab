@@ -46,17 +46,17 @@ export function ProfileForm({ onSaved }: { onSaved: () => void }) {
         {...field("email")}
       />
       <PasswordField
+        label="Current password"
+        autoComplete="current-password"
+        hint="Needed to save any change."
+        {...field("currentPassword")}
+      />
+      <PasswordField
         label="New password"
         optional
         autoComplete="new-password"
         hint="Leave empty to keep your password."
         {...field("newPassword")}
-      />
-      <PasswordField
-        label="Current password"
-        autoComplete="current-password"
-        hint="Needed to save any change."
-        {...field("currentPassword")}
       />
       <FormError message={serverError} />
       <Button type="submit" size="lg" loading={isSubmitting}>

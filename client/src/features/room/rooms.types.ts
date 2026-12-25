@@ -19,8 +19,6 @@ export type Room = {
   mainLanguage: string;
   visibility: RoomVisibility;
   code: string;
-  createdAt: string;
-  updatedAt: string;
   role: RoomRole;
   members: RoomMember[];
 };
@@ -57,7 +55,6 @@ export type Invitation = {
   roomId: number;
   roomName: string;
   invitedBy: string;
-  expiresAt: string;
 };
 
 export const canWrite = (role: RoomRole | null) =>

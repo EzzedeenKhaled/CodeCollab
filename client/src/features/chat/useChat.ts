@@ -7,7 +7,6 @@ export type ChatMessage = {
   userId: number;
   username: string;
   text: string;
-  createdAt: string;
 };
 
 // Loads recent messages once, then adds new ones as they arrive.

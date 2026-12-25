@@ -9,8 +9,6 @@ import type { InviteInput } from "@/schemas/room.schema";
 import { mailService } from "@/services/mail.service";
 import { AppError } from "@/utils/AppError";
 
-const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
-
 async function getUserOrThrow(userId: number) {
   const user = await userRepository.findById(userId);
   if (!user) throw new AppError(401, "Authentication required");
@@ -39,7 +37,6 @@ export const invitationService = {
           email: input.email,
           role: input.role,
           token: crypto.randomBytes(24).toString("hex"),
-          expiresAt: new Date(Date.now() + SEVEN_DAYS),
         },
         client,
       );
@@ -102,7 +99,7 @@ export const invitationService = {
     if (invitation.status !== "pending") {
       throw new AppError(410, "This invitation is no longer valid");
     }
-    if (invitation.expiresAt.getTime() <= Date.now()) {
+    if (invitation.expired) {
       throw new AppError(410, "This invitation has expired");
     }
     return invitation;

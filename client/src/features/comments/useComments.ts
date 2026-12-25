@@ -7,7 +7,6 @@ export type CodeComment = {
   username: string;
   lineNumber: number;
   text: string;
-  createdAt: string;
 };
 
 export function useComments(roomId: number) {

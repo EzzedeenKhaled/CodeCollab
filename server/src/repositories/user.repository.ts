@@ -2,7 +2,7 @@ import { pool, type Db } from "@/config/database";
 import { User } from "@/models/user.model";
 
 const toUser = (row: Record<string, any>) =>
-  new User(row.id, row.username, row.email, row.created_at);
+  new User(row.id, row.username, row.email);
 
 export const userRepository = {
   async emailExists(email: string, exceptUserId = 0): Promise<boolean> {
@@ -29,7 +29,7 @@ export const userRepository = {
     const result = await pool.query(
       `INSERT INTO users (username, email, password_hash)
        VALUES ($1, $2, $3)
-       RETURNING id, username, email, created_at`,
+       RETURNING id, username, email`,
       [username, email, passwordHash],
     );
     return toUser(result.rows[0]);
@@ -37,7 +37,7 @@ export const userRepository = {
 
   async findById(id: number): Promise<User | null> {
     const result = await pool.query(
-      "SELECT id, username, email, created_at FROM users WHERE id = $1",
+      "SELECT id, username, email FROM users WHERE id = $1",
       [id],
     );
     return result.rows[0] ? toUser(result.rows[0]) : null;
@@ -45,7 +45,7 @@ export const userRepository = {
 
   async findByEmail(email: string): Promise<User | null> {
     const result = await pool.query(
-      "SELECT id, username, email, created_at FROM users WHERE email = $1",
+      "SELECT id, username, email FROM users WHERE email = $1",
       [email],
     );
     return result.rows[0] ? toUser(result.rows[0]) : null;
@@ -81,7 +81,7 @@ export const userRepository = {
        SET username = $2, email = $3,
            password_hash = COALESCE($4, password_hash), updated_at = NOW()
        WHERE id = $1
-       RETURNING id, username, email, created_at`,
+       RETURNING id, username, email`,
       [id, fields.username, fields.email, fields.passwordHash ?? null],
     );
     return toUser(result.rows[0]);
