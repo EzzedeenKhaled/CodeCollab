@@ -74,8 +74,9 @@ export const userRepository = {
   async update(
     id: number,
     fields: { username: string; email: string; passwordHash?: string },
+    db: Db = pool,
   ): Promise<User> {
-    const result = await pool.query(
+    const result = await db.query(
       `UPDATE users
        SET username = $2, email = $3,
            password_hash = COALESCE($4, password_hash), updated_at = NOW()
