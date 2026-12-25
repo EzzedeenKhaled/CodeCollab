@@ -1,12 +1,19 @@
 import "dotenv/config";
-import { Pool, type PoolClient } from "pg";
+import { defaults, Pool, types, type PoolClient } from "pg";
 import { env } from "@/config/env";
+
+// The tables save times without a time zone, so read and write them all as UTC.
+types.setTypeParser(types.builtins.TIMESTAMP, (value) => new Date(`${value}Z`));
+defaults.parseInputDatesAsUTC = true;
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
   max: 10,
   idleTimeoutMillis: 30000,
   connectionTimeoutMillis: 10000,
+  onConnect: async (client) => {
+    await client.query("SET TIME ZONE 'UTC'");
+  },
 });
 
 pool.on("error", (error) => {
