@@ -12,10 +12,7 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(1, "JWT_ACCESS_SECRET is required"),
   JWT_REFRESH_SECRET: z.string().min(1, "JWT_REFRESH_SECRET is required"),
   NODE_ENV: z.enum(["development", "production"]).default("development"),
-  SMTP_HOST: z.string().optional(),
-  SMTP_PORT: z.coerce.number().int().positive().default(587),
-  SMTP_USER: z.string().optional(),
-  SMTP_PASS: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
   OPENROUTER_API_KEY: z.string().optional(),
   OPENROUTER_MODEL: z.string().default("openrouter/free"),
@@ -38,12 +35,9 @@ export const env = {
   jwtRefreshSecret: data.JWT_REFRESH_SECRET,
   nodeEnv: data.NODE_ENV,
   isProduction: data.NODE_ENV === "production",
-  smtp: {
-    host: data.SMTP_HOST,
-    port: data.SMTP_PORT,
-    user: data.SMTP_USER,
-    pass: data.SMTP_PASS,
-    from: data.MAIL_FROM ?? data.SMTP_USER,
+  mail: {
+    apiKey: data.BREVO_API_KEY,
+    from: data.MAIL_FROM,
   },
   openRouter: {
     apiKey: data.OPENROUTER_API_KEY,

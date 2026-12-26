@@ -18,7 +18,6 @@ import {
 import { editorHighlight, editorTheme } from "./theme";
 
 type CodeEditorProps = {
-  
   initialCode: string;
   version: number;
   channel: CollabChannel;
@@ -35,7 +34,6 @@ const permissions = (readOnly: boolean) => [
   EditorState.readOnly.of(readOnly),
   EditorView.editable.of(!readOnly),
 ];
-
 
 export function CodeEditor(props: CodeEditorProps) {
   const { language, readOnly, cursors, label } = props;
@@ -112,7 +110,7 @@ export function CodeEditor(props: CodeEditorProps) {
   return (
     <div
       ref={host}
-      className="h-full min-h-[480px] overflow-hidden [&_.cm-editor]:h-full"
+      className="h-full min-h-120 overflow-hidden [&_.cm-editor]:h-full"
     />
   );
 }

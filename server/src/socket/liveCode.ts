@@ -12,8 +12,8 @@ export type CodeUpdate = { clientID: string; changes: unknown };
 type LiveRoom = {
   doc: Text;
   session: string;
-  base: number;
-  updates: CodeUpdate[];
+  base: number; // the version of the first update in the history
+  updates: CodeUpdate[]; // history
   timer?: NodeJS.Timeout;
 };
 
