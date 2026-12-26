@@ -10,6 +10,8 @@ import invitationsRoutes from "@/routes/invitations.routes";
 import roomsRoutes from "@/routes/rooms.routes";
 import usersRoutes from "@/routes/users.routes";
 import { initSocket } from "@/socket";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
 
@@ -25,6 +27,17 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/rooms", roomsRoutes);
 app.use("/api/invitations", invitationsRoutes);
+
+if (env.isProduction) {
+  const clientDist = fileURLToPath(
+    new URL("../../client/dist", import.meta.url),
+  );
+  app.use(express.static(clientDist));
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 app.use(errorHandler);
 

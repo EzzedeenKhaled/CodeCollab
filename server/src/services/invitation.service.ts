@@ -16,7 +16,8 @@ async function getUserOrThrow(userId: number) {
 }
 
 export const invitationService = {
-  // Saves the invitation and emails it. If the email fails, nothing is saved.
+  // Saves the invitation, then emails it. The invitee also sees it on their
+  // dashboard, so a failed email does not stop the invitation.
   async invite(roomId: number, inviterId: number, input: InviteInput) {
     const [room, inviter] = await Promise.all([
       roomRepository.findById(roomId),
@@ -40,12 +41,16 @@ export const invitationService = {
         },
         client,
       );
-      await mailService.sendInvitation({
-        to: input.email,
-        roomName: room.name,
-        invitedBy: inviter.username,
-        role: input.role,
-      });
+      mailService
+        .sendInvitation({
+          to: input.email,
+          roomName: room.name,
+          invitedBy: inviter.username,
+          role: input.role,
+        })
+        .catch((error) =>
+          console.error("Sending invitation email failed:", error),
+        );
     });
   },
 

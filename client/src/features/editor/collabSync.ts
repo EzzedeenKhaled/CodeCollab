@@ -1,12 +1,15 @@
 import {
-  collab,
-  getSyncedVersion,
-  receiveUpdates,
-  sendableUpdates,
+  collab, // Enables collaboration tracking in an editor.
+  getSyncedVersion, // Gets the last version synchronized with the server.
+  receiveUpdates, // Applies updates received from the server.
+  sendableUpdates, // Gets local changes waiting to be sent.
 } from "@codemirror/collab";
 import { ChangeSet, EditorState, type Extension } from "@codemirror/state";
 import { ViewPlugin, type EditorView, type ViewUpdate } from "@codemirror/view";
-
+// ChangeSet Represents document changes. We use it to convert JSON received over the socket back into a CodeMirror change. eg [5, [0, "!"]]
+// EditorState: Represents the editor's current state. We use it for the maximum document-length restriction.
+// An Extension is any plugin you can add to the editor, and the function returns an array of them
+// ViewPlugin: creates the plugin that pushes and pulls changes
 // Keeps the editor in step with everyone else in the room.
 //
 // Nobody sends the whole text. Each editor sends its small changes together
