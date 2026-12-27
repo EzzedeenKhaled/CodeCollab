@@ -1,6 +1,20 @@
+// Type of the helper that runs SQL in a migration
 import type { MigrationBuilder } from "node-pg-migrate";
 
+// Runs on "migrate:up": creates all the tables and indexes
 export async function up(pgm: MigrationBuilder): Promise<void> {
+  // Tables, in the order they are created:
+  // - users: accounts. Username and email are unique, email is stored in lowercase.
+  // - rooms: coding rooms, with their creator, language, visibility and saved code.
+  // - room_members: who is in which room and their role. One row per user per room.
+  // - invitations: invites sent by email, with a secret token, a status and an expiry date.
+  // - code_comments: comments attached to a line of code (line number above 0).
+  // - room_messages: chat messages of each room.
+  // - refresh_tokens: hashes of the login tokens, so a session can be ended.
+  // - password_reset_tokens: hashes of the codes sent in "forgot password" links.
+  // ON DELETE CASCADE removes the related rows when a room or user is deleted.
+  // The indexes at the end make common searches faster. The last one also keeps
+  // room names unique, ignoring upper/lower case.
   pgm.sql(`
 
     CREATE TABLE users (
@@ -134,7 +148,9 @@ export async function up(pgm: MigrationBuilder): Promise<void> {
   `);
 }
 
+// Runs on "migrate:down": undoes everything done by up
 export async function down(pgm: MigrationBuilder): Promise<void> {
+  // Drops the tables in reverse order, so no table is removed while another needs it
   pgm.sql(`
     DROP TABLE IF EXISTS password_reset_tokens;
     DROP TABLE IF EXISTS refresh_tokens;
