@@ -1,4 +1,3 @@
-
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
 import { ErrorState, Skeleton, useToast } from "@/components/ui";
@@ -66,8 +65,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
   const canRun =
     mayRun &&
     live.snapshot !== null &&
-    (room.mainLanguage === "python" ||
-      room.mainLanguage === "javascript");
+    (room.mainLanguage === "python" || room.mainLanguage === "javascript");
 
   // Code can be reviewed once the live editor has loaded.
   const canReview = live.snapshot !== null;
@@ -112,17 +110,11 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
 
     try {
       setReview(
-        await roomsApi.reviewCode(
-          room.id,
-          codeRef.current,
-          room.mainLanguage,
-        ),
+        await roomsApi.reviewCode(room.id, codeRef.current, room.mainLanguage),
       );
     } catch (error) {
       setReviewError(
-        error instanceof Error
-          ? error.message
-          : "Couldn't review the code.",
+        error instanceof Error ? error.message : "Couldn't review the code.",
       );
     } finally {
       setIsReviewing(false);
@@ -163,9 +155,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
         onOpenSettings={
           role === RoomRole.Owner ? () => setSettingsOpen(true) : undefined
         }
-        onLeave={
-          role !== RoomRole.Owner ? () => setLeaveOpen(true) : undefined
-        }
+        onLeave={role !== RoomRole.Owner ? () => setLeaveOpen(true) : undefined}
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -259,7 +249,7 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
                 </p>
               ) : review ? (
                 <>
-                  <div className="space-y-2 text-sm [&_code]:bg-canvas [&_code]:rounded [&_code]:px-1 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_pre]:bg-canvas [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc">
+                  <div className="[&_code]:bg-canvas [&_pre]:bg-canvas space-y-2 text-sm [&_code]:rounded [&_code]:px-1 [&_h2]:mt-3 [&_h2]:text-base [&_h2]:font-semibold [&_li]:ml-5 [&_ol]:list-decimal [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:list-disc">
                     <Markdown>{review.review}</Markdown>
                   </div>
 
@@ -289,6 +279,9 @@ export function RoomWorkspace({ room, role, reload }: RoomWorkspaceProps) {
           room={room}
           onSaved={reload}
           onClose={() => setSettingsOpen(false)}
+          onLeaving={(leaving) => {
+            leavingRef.current = leaving;
+          }}
         />
       )}
 
