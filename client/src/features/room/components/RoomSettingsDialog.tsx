@@ -9,6 +9,7 @@ type RoomSettingsDialogProps = {
   room: Room;
   onSaved: () => void;
   onClose: () => void;
+  onLeaving: (leaving: boolean) => void;
 };
 
 // Owner only: edit the room, or delete it after a second click.
@@ -16,6 +17,7 @@ export function RoomSettingsDialog({
   room,
   onSaved,
   onClose,
+  onLeaving,
 }: RoomSettingsDialogProps) {
   const navigate = useNavigate();
   const showToast = useToast();
@@ -31,11 +33,13 @@ export function RoomSettingsDialog({
 
   async function deleteRoom() {
     setIsDeleting(true);
+    onLeaving(true);
     try {
       await roomsApi.remove(room.id);
       showToast("Room deleted.");
       navigate("/dashboard");
     } catch (err) {
+      onLeaving(false);
       showToast((err as Error).message, "error");
       setIsDeleting(false);
     }
