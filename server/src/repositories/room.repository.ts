@@ -26,6 +26,11 @@ function toRoom(row: Record<string, any>) {
   };
 }
 
+const STARTER_CODE = {
+  javascript: 'console.log("Hello, World!");',
+  python: 'print("Hello, World!")',
+} as const;
+
 export const roomRepository = {
   async findById(id: number, db: Db = pool) {
     const { rows } = await db.query(
@@ -119,8 +124,8 @@ export const roomRepository = {
 
   async create(userId: number, input: RoomFormInput, db: Db = pool) {
     const { rows } = await db.query(
-      `INSERT INTO rooms (created_by, name, description, main_language, visibility)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO rooms (created_by, name, description, main_language, visibility, code)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
       [
         userId,
@@ -128,6 +133,7 @@ export const roomRepository = {
         input.description,
         input.mainLanguage,
         input.visibility,
+        STARTER_CODE[input.mainLanguage],
       ],
     );
     return toRoom(rows[0]);

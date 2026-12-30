@@ -17,7 +17,7 @@ function readCookie(header: string | undefined, name: string) {
     ?.split(";")
     .map((part) => part.trim())
     .find((part) => part.startsWith(`${name}=`));
-  return pair ? decodeURIComponent(pair.slice(name.length + 1)) : undefined;
+  return pair ? pair.slice(name.length + 1) : undefined;
 }
 
 // Same access-token cookie as the REST API.
