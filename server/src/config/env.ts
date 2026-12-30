@@ -12,6 +12,7 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(1, "JWT_ACCESS_SECRET is required"),
   JWT_REFRESH_SECRET: z.string().min(1, "JWT_REFRESH_SECRET is required"),
   NODE_ENV: z.enum(["development", "production"]).default("development"),
+  RUN_CODE_ENABLED: z.enum(["true", "false"]).default("false"),
   BREVO_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().optional(),
   OPENROUTER_API_KEY: z.string().optional(),
@@ -35,6 +36,7 @@ export const env = {
   jwtRefreshSecret: data.JWT_REFRESH_SECRET,
   nodeEnv: data.NODE_ENV,
   isProduction: data.NODE_ENV === "production",
+  runCodeEnabled: data.RUN_CODE_ENABLED === "true",
   mail: {
     apiKey: data.BREVO_API_KEY,
     from: data.MAIL_FROM,
