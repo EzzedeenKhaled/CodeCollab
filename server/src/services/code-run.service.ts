@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AppError } from "@/utils/AppError";
+import { env } from "@/config/env";
 
 const TIME_LIMIT_MS = 5_000;
 const STOP_GRACE_MS = 1_000;
@@ -122,6 +123,10 @@ let runsNow = 0;
 
 export const codeRunService = {
   async run(code: string, language: Language): Promise<CodeRunResult> {
+    if (!env.runCodeEnabled) {
+      throw new AppError(503, "Code execution is currently disabled.");
+    }
+
     if (runsNow >= MAX_RUNS_AT_ONCE) {
       throw new AppError(
         429,
